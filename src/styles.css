@@ -207,6 +207,11 @@ a {
   display: none;
 }
 
+/* Three.js sets display on the canvas itself, hence !important */
+.scene--fallback canvas {
+  display: none !important;
+}
+
 .scene canvas {
   display: block;
   cursor: grab;

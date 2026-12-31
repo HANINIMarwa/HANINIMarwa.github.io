@@ -28,6 +28,14 @@ export function createScene(container) {
   canvas.setAttribute('role', 'img');
   container.append(canvas);
 
+  // The graphics card can drop the scene at any time: show the avatar until it is back.
+  canvas.addEventListener('webglcontextlost', () => container.classList.add('scene--fallback'));
+  canvas.addEventListener('webglcontextrestored', () => {
+    container.classList.remove('scene--fallback');
+    renderer.shadowMap.needsUpdate = true;
+    render();
+  });
+
   const scene = new THREE.Scene();
   const character = createCharacter();
   const world = new THREE.Group(); // what turns: the island and her

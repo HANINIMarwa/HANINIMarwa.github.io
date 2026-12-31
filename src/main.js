@@ -39,5 +39,6 @@ import('./scene/scene.js')
   })
   .catch((error) => {
     console.warn('3D scene unavailable, showing the avatar instead.', error);
+    container.querySelector('canvas')?.remove();
     container.classList.add('scene--fallback');
   });
