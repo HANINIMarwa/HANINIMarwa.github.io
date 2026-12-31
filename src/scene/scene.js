@@ -1,0 +1,65 @@
+import * as THREE from 'three';
+import { getTheme } from '../theme.js';
+import { createCharacter } from './character.js';
+import { createIsland } from './island.js';
+import { createLights } from './lights.js';
+import { createSky } from './sky.js';
+
+// The part of the scene that must always be visible, in character voxels
+const VIEW = { width: 86, height: 86, centerY: 21 };
+
+const LABELS = {
+  light: 'Voxel scene at sunset: Marwa stands on a small floating desert island, holding a golden cube',
+  dark: 'Voxel scene at night: Marwa stands on a small floating desert island, lit by her golden cube',
+};
+
+/** Builds the 3D scene inside `container`. Throws if WebGL is not available. */
+export function createScene(container) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+
+  const canvas = renderer.domElement;
+  canvas.setAttribute('role', 'img');
+  container.append(canvas);
+
+  const scene = new THREE.Scene();
+  const character = createCharacter();
+  const world = new THREE.Group(); // what turns: the island and her
+  world.add(createIsland(), character);
+  const lights = createLights(character);
+  const sky = createSky();
+  scene.add(world, lights.group, sky.group);
+
+  const camera = new THREE.PerspectiveCamera(20, 1, 10, 1000);
+  const render = () => renderer.render(scene, camera);
+
+  /** Moves the camera back until the whole view fits, on wide and narrow screens. */
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = container;
+    if (!width || !height) return;
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
+    const visibleHeight = Math.max(VIEW.height, VIEW.width / camera.aspect);
+    const distance = visibleHeight / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    camera.position.set(0, VIEW.centerY + distance * 0.14, distance);
+    camera.lookAt(0, VIEW.centerY, 0);
+    camera.updateProjectionMatrix();
+    render();
+  }
+
+  // Sunset <-> night
+  let night = getTheme() === 'dark' ? 1 : 0;
+
+  function setNight(value) {
+    night = value;
+    lights.setNight(night);
+    sky.setNight(night);
+  }
+
+  canvas.setAttribute('aria-label', LABELS[getTheme()]);
+  setNight(night);
+  new ResizeObserver(resize).observe(container);
+
+  return { scene, camera, world, renderer, render };
+}
