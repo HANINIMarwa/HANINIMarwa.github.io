@@ -8,8 +8,9 @@ import { createSky } from './sky.js';
 
 const THEME_DURATION = 600; // same as --theme-duration in styles.css
 
-// The part of the scene that must always be visible, in character voxels
-const VIEW = { width: 86, height: 86, centerY: 21 };
+// The part of the scene that must always be visible, in character voxels.
+// The labels in styles.css use the same width and height.
+const VIEW = { width: 88, height: 104, centerY: 20 };
 
 const LABELS = {
   light: 'Voxel scene at sunset: Marwa stands on a small floating desert island, holding a golden cube',

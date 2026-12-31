@@ -1,3 +1,4 @@
+import { initPanels } from './panels.js';
 import { initTheme } from './theme.js';
 import { projects } from './data/projects.js';
 
@@ -19,6 +20,7 @@ function projectCard({ name, url, description, tools }) {
   toolList.textContent = tools;
   item.append(text, toolList);
 
+
   const hint = document.createElement('span');
   hint.className = 'project__hint';
   hint.setAttribute('aria-hidden', 'true');
@@ -29,6 +31,7 @@ function projectCard({ name, url, description, tools }) {
 
 initTheme();
 document.getElementById('project-list').append(...projects.map(projectCard));
+initPanels();
 
 // Three.js is loaded after the text, so the page can be read straight away.
 const container = document.getElementById('scene');

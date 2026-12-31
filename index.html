@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Marwa Hanini | Big Data Engineering student</title>
+    <title>Marwa HANINI | Big Data Engineering student</title>
     <meta
       name="description"
-      content="Portfolio of Marwa Hanini, Big Data Engineering student (Data Science & Machine Learning) at EIDIA, Euromed University of Fes."
+      content="Portfolio of Marwa HANINI, Big Data Engineering student (Data Science & Machine Learning) at EIDIA, Euromed University of Fes."
     />
     <meta name="theme-color" content="#fff1e4" />
     <link rel="canonical" href="https://haninimarwa.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://haninimarwa.github.io/" />
-    <meta property="og:title" content="Marwa Hanini | Big Data Engineering student" />
+    <meta property="og:title" content="Marwa HANINI | Big Data Engineering student" />
     <meta property="og:description" content="Data Science &amp; Machine Learning. Projects, experience and contact." />
     <meta property="og:image" content="https://haninimarwa.github.io/share.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -35,57 +35,61 @@
   </head>
 
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="brand" href="#top">Marwa Hanini</a>
-        <nav class="site-nav" aria-label="Main">
-          <a href="#about">About</a>
-          <a href="#projects">Projects</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
-          <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M5 5h6v6H5zM7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z" />
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M6 2h3v1H8v1H7v4h1v1h1v1h4V9h1v2h-1v1h-1v1h-1v1H6v-1H5v-1H4v-1H3V6h1V4h1V3h1z" />
-          </svg>
-        </button>
+    <header class="hud">
+      <div class="hud__identity">
+        <h1>Marwa HANINI</h1>
+        <p>Big Data Engineering student</p>
       </div>
+      <nav class="menu" aria-label="Sections">
+        <a href="#profile" data-section="profile">Profile</a>
+        <a href="#projects" data-section="projects">Projects</a>
+        <a href="#experience" data-section="experience">Experience</a>
+        <a href="#hackathons" data-section="hackathons">Hackathons</a>
+        <a href="#contact" data-section="contact">Contact</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M5 5h6v6H5zM7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M6 2h3v1H8v1H7v4h1v1h1v1h4V9h1v2h-1v1h-1v1h-1v1H6v-1H5v-1H4v-1H3V6h1V4h1V3h1z" />
+        </svg>
+      </button>
     </header>
 
-    <!-- The 3D scene mounts here. The image is what stays when WebGL is missing. -->
-    <section class="scene" id="scene" aria-label="Portrait">
-      <img
-        class="scene__fallback"
-        src="/avatar.png"
-        width="460"
-        height="460"
-        alt="Pixel art of Marwa: long dark brown hair, dark jacket, holding a golden cube in front of desert dunes"
-      />
-    </section>
-
-    <main class="column" id="main" tabindex="-1">
-      <section class="intro" aria-labelledby="name">
-        <div>
-          <h1 id="name">Marwa Hanini</h1>
-          <p class="intro__role">Big Data Engineering student, Data Science &amp; Machine Learning</p>
+    <main>
+      <div class="stage">
+        <!-- The 3D scene mounts here. The image is what stays when WebGL is missing. -->
+        <section class="scene" id="scene" aria-label="Portrait">
+          <img
+            class="scene__fallback"
+            src="/avatar.png"
+            width="460"
+            height="460"
+            alt="Pixel art of Marwa: long dark brown hair, dark jacket, holding a golden cube in front of desert dunes"
+          />
+        </section>
+        <div class="labels" role="group" aria-label="Objects on the island">
+          <button class="label label--profile" type="button" data-section="profile">Profile</button>
+          <button class="label label--projects" type="button" data-section="projects">Projects</button>
+          <button class="label label--experience" type="button" data-section="experience">Experience</button>
+          <button class="label label--hackathons" type="button" data-section="hackathons">Hackathons</button>
+          <button class="label label--contact" type="button" data-section="contact">Contact</button>
         </div>
-        <img class="intro__avatar" src="/avatar.png" width="112" height="112" alt="" />
-      </section>
+        <p class="hint">Click an object to explore</p>
+      </div>
 
-      <section id="about" aria-labelledby="about-title">
-        <h2 id="about-title">About</h2>
+      <section class="panel" id="profile" aria-labelledby="profile-title" tabindex="-1">
+        <h2 id="profile-title">Profile</h2>
+        <img class="profile__avatar" src="/avatar.png" width="112" height="112" alt="" />
+        <p class="profile__role">Big Data Engineering student, Data Science &amp; Machine Learning</p>
         <p>
           I am a third-year student at EIDIA, Euromed University of Fes. I am looking for a
           4–6 month final-year internship in Morocco from February 2027.
         </p>
       </section>
 
-      <section id="projects" aria-labelledby="projects-title">
+      <section class="panel" id="projects" aria-labelledby="projects-title" tabindex="-1">
         <h2 id="projects-title">Projects</h2>
         <ul class="projects" id="project-list"></ul>
         <noscript>
@@ -93,12 +97,12 @@
         </noscript>
       </section>
 
-      <section id="experience" aria-labelledby="experience-title">
+      <section class="panel" id="experience" aria-labelledby="experience-title" tabindex="-1">
         <h2 id="experience-title">Experience</h2>
-        <ul class="experience">
+        <ul class="entries">
           <li>
             <h3>CMRPI</h3>
-            <p class="experience__dates">July–August 2026</p>
+            <p class="entries__aside">July–August 2026</p>
             <p>
               Internship at Espace Maroc Cyberconfiance. I built a threat-intelligence pipeline that
               collects, classifies and reports public data about cyber threats.
@@ -115,7 +119,40 @@
         </ul>
       </section>
 
-      <section id="contact" aria-labelledby="contact-title">
+      <section class="panel" id="hackathons" aria-labelledby="hackathons-title" tabindex="-1">
+        <h2 id="hackathons-title">Hackathons</h2>
+        <ul class="entries">
+          <li>
+            <h3>Health hackathon</h3>
+            <p class="entries__aside entries__prize">2nd prize</p>
+            <p>Moroccan Ministry of Health.</p>
+          </li>
+          <li>
+            <h3>HackShield Graduate Hackathon</h3>
+            <p class="entries__aside">2026</p>
+            <p>
+              Data &amp; AI challenge by AXA. VeriClaim: a prototype for explainable auto-insurance
+              claim decisions, with a fraud-risk score.
+            </p>
+          </li>
+          <li>
+            <h3>UNESCO Global Youth Hackathon</h3>
+            <p class="entries__aside">2026</p>
+            <p>Klaro: an MVP app for media and information literacy.</p>
+          </li>
+          <li>
+            <h3>Rally AI</h3>
+            <p>Ministry of Digital Transition. Participant.</p>
+          </li>
+          <li>
+            <h3>Enactus x Lenovo challenge</h3>
+            <p class="entries__aside">2026</p>
+            <p>Participant.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" id="contact" aria-labelledby="contact-title" tabindex="-1">
         <h2 id="contact-title">Contact</h2>
         <ul class="contact">
           <li><span>Email</span> <a href="mailto:marwahanini119@gmail.com">marwahanini119@gmail.com</a></li>
