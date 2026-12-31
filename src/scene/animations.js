@@ -12,6 +12,8 @@ const BLINK = { every: 3.8, close: 0.07, hold: 0.07, open: 0.11 };
 // back. It shrinks a little on the way so that its corners clear her hands and chin.
 const FLOAT = { rest: 2, rise: 1.3, hover: 9, up: 4.6, forward: 5, scale: 0.85, bob: 0.4 };
 
+const DRAG = { speed: 0.009, friction: 4, clickTolerance: 6 };
+
 const easeOut = (t) => 1 - (1 - t) ** 3;
 
 export function createAnimations({ container, canvas, camera, renderer, world, character, render }) {
@@ -23,6 +25,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
 
   let time = 0; // seconds of animation actually played, pauses excluded
   let yaw = 0; // chosen by the visitor
+  let velocity = 0;
 
   /* ---------- Arrival ---------- */
 
@@ -70,6 +73,53 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     spin.rotation.y = TURN * turn - 0.6 * Math.sin(TURN * turn);
   }
 
+  /* ---------- Mouse and touch ---------- */
+
+  let drag = null;
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { x: event.clientX, startX: event.clientX, startY: event.clientY, moved: false, at: event.timeStamp };
+    velocity = 0;
+    canvas.setPointerCapture(event.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (event) => {
+    if (!drag || !event.isPrimary) return;
+    if (!drag.moved) {
+      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      if (distance < DRAG.clickTolerance) return;
+      drag.moved = true;
+      drag.x = event.clientX;
+      canvas.classList.add('is-dragging');
+    }
+    const change = (event.clientX - drag.x) * DRAG.speed;
+    const elapsed = Math.max((event.timeStamp - drag.at) / 1000, 0.008);
+    drag.x = event.clientX;
+    drag.at = event.timeStamp;
+    yaw += change;
+    velocity = lerp(velocity, change / elapsed, 0.4);
+    if (!isRunning()) drawStill();
+  });
+
+  function endDrag(event) {
+    if (!drag || !event.isPrimary) return;
+    // No momentum if the pointer stopped before letting go
+    if (event.timeStamp - drag.at > 80) velocity = 0;
+    velocity = clamp(velocity, -8, 8);
+    drag = null;
+    canvas.classList.remove('is-dragging');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag); // the browser took over to scroll
+
+  function updateMomentum(delta) {
+    if (drag || !velocity) return;
+    yaw += velocity * delta;
+    velocity *= Math.exp(-DRAG.friction * delta);
+    if (Math.abs(velocity) < 0.01) velocity = 0;
+  }
+
   /* ---------- Loop: runs only while the scene is on screen ---------- */
 
   let frame = 0;
@@ -85,6 +135,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     time += delta;
+    updateMomentum(delta);
     updateWorld();
     updateBody();
     updateCube(delta);
@@ -94,6 +145,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
   /** Reduced motion: the finished pose, only turned by the visitor. */
   function drawStill() {
     time = Math.max(time, INTRO.duration);
+    velocity = 0;
     floatTime = 0;
     updateWorld();
     character.scale.y = 1;

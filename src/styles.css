@@ -209,7 +209,14 @@ a {
 
 .scene canvas {
   display: block;
+  cursor: grab;
+  /* Sideways swipes turn the island, vertical ones still scroll the page */
+  touch-action: pan-y;
   animation: scene-in 0.5s ease-out;
+}
+
+.scene canvas.is-dragging {
+  cursor: grabbing;
 }
 
 @keyframes scene-in {
