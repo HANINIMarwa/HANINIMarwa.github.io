@@ -1,0 +1,112 @@
+@import '@fontsource-variable/pixelify-sans';
+@import '@fontsource-variable/figtree';
+
+/* Registered as colours so the variables themselves can be animated:
+   the whole page then changes theme in sync with the 3D scene. */
+@property --page { syntax: '<color>'; inherits: true; initial-value: #fff1e4; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #ffe3cc; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #eebd98; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #2a1720; }
+@property --text-soft { syntax: '<color>'; inherits: true; initial-value: #6b4a4a; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #9c3d31; }
+
+:root {
+  color-scheme: light;
+  --page: #fff1e4;
+  --surface: #ffe3cc;
+  --line: #eebd98;
+  --text: #2a1720;
+  --text-soft: #6b4a4a;
+  --accent: #9c3d31;
+
+  /* The golden cube, same in both themes */
+  --cube-top: #ffe08a;
+  --cube-front: #f0b93f;
+  --cube-side: #c98a22;
+
+  --font-display: 'Pixelify Sans Variable', ui-monospace, monospace;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --column: 680px;
+  --gutter: 16px;
+  --theme-duration: 0.6s;
+
+  transition-property: --page, --surface, --line, --text, --text-soft, --accent;
+  transition-duration: var(--theme-duration);
+  transition-timing-function: ease;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #1e1220;
+  --surface: #2d1c2f;
+  --line: #533650;
+  --text: #fbebdd;
+  --text-soft: #cfb3b1;
+  --accent: #ffcf6b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 1.0625rem/1.65 var(--font-body);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  padding: 8px 16px;
+  background: var(--text);
+  color: var(--page);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
