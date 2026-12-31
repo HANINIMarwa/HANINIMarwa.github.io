@@ -99,3 +99,87 @@ function pair(voxels, x0, x1, ...rest) {
   box(voxels, x0, x1, ...rest);
   box(voxels, -x1, -x0, ...rest);
 }
+
+function faceDepth(x, row) {
+  const side = Math.abs(x);
+  const roundness = side > 9 ? 2 : side > 7 ? 1 : 0;
+  const chin = row >= 32 ? 2 : row >= 30 ? 1 : 0;
+  return 11 - roundness - chin;
+}
+
+/**
+ * Finds the strand at this point. Strands run from the crown to the tips, are
+ * numbered from the middle of the back: 0, then 1, 2... and -1, -2... on each side.
+ */
+function strandAt(x, z, row) {
+  const wave = 0.09 * Math.sin(row * 0.34);
+  const position = ((Math.atan2(x, -z) + wave) / (2 * Math.PI)) * STRANDS;
+  const index = Math.round(position);
+  return {
+    index,
+    isGroove: row > 6 && Math.abs(position - index) > 0.32,
+  };
+}
+
+/** Dark roots, then a few lengths that lighten towards caramel tips. */
+function strandColor({ index, isGroove }, row) {
+  const fromMiddle = Math.abs(index);
+  const warmFrom = { 2: 30, 5: 26, 8: 28 }[fromMiddle];
+  if (warmFrom && row >= warmFrom) {
+    if (isGroove) return 'hairWarm';
+    return row >= warmFrom + 5 ? 'caramel' : 'hairWarm';
+  }
+  if (isGroove) return 'hairDark';
+  return fromMiddle % 3 === 1 ? 'hairLight' : 'hair';
+}
+
+function addHead(voxels) {
+  for (let row = HEAD_FIRST_ROW; row <= HAIR_LAST_ROW; row++) {
+    const i = row - HEAD_FIRST_ROW;
+    const pixels = HEAD_FRONT[i] ?? '';
+    // Half width of the avatar's outline; below it, the hair falls behind the back.
+    const width = pixels ? 18 - pixels.search(/\S/) : 10;
+    const front = HAIR_FRONT[i] ?? 0;
+    const back = HAIR_BACK[i];
+
+    for (let x = -width; x <= width; x++) {
+      const pixel = pixels[x + 18] ?? ' ';
+      const isFace = 'SEWpm'.includes(pixel);
+
+      for (let z = -back; z <= front + 1; z++) {
+        const depth = z > 0 ? front : back;
+        const radius =
+          (Math.abs(x / (width + 0.4)) ** 2.3 + Math.abs(z / (depth + 0.4)) ** 2.3) ** (1 / 2.3);
+
+        if (z > 0) {
+          if (isFace) {
+            const surface = faceDepth(x, row);
+            if (z <= surface) voxels.set(x, GROUND_ROW - row, z, z === surface ? PIXEL[pixel] : 'skin');
+          } else if (pixel !== ' ') {
+            // Streaks stand one voxel out of the hair.
+            const raised = pixel === 'c' ? 1 : 0;
+            const limit =
+              (1 - Math.min(1, Math.abs(x / (width + 0.4)) ** 2.3)) ** (1 / 2.3) * (front + 0.4);
+            if (z <= limit + raised) {
+              const seenFromFront = z > limit - 3;
+              const strand = strandAt(x, z, row);
+              if (!seenFromFront && strand.isGroove && radius > 0.925) continue;
+              const color = seenFromFront ? PIXEL[pixel] : strandColor(strand, row);
+              voxels.set(x, GROUND_ROW - row, z, color);
+            }
+          }
+          continue;
+        }
+
+        // Back and sides
+        if (row >= 33 && z > -5 && pixel === ' ') continue; // leave room for the neck and back
+        const strand = strandAt(x, z, row);
+        const tip = 41 + Math.floor(5 * random(strand.index, 9));
+        if (radius <= (strand.isGroove ? 0.925 : 1) && row <= tip) {
+          voxels.set(x, GROUND_ROW - row, z, strandColor(strand, row));
+        }
+      }
+    }
+  }
+  pair(voxels, 11, 11, 29, 30, 10, 12, 'gold'); // earrings
+}
