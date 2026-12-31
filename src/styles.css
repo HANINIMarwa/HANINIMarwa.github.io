@@ -110,3 +110,76 @@ a {
 .skip-link:focus {
   transform: none;
 }
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  background: var(--page);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: calc(var(--column) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+}
+
+.brand {
+  color: var(--text);
+  font: 600 1.25rem/1 var(--font-display);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+}
+
+.site-nav a {
+  padding: 8px 0;
+  color: var(--text);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.theme-toggle {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+}
+
+.theme-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+
+/* The icon shows the current theme */
+:root[data-theme='light'] .icon-moon,
+:root[data-theme='dark'] .icon-sun {
+  display: none;
+}
