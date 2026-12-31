@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { getTheme, onThemeChange } from '../theme.js';
+import { createAnimations } from './animations.js';
 import { createCharacter } from './character.js';
 import { createIsland } from './island.js';
 import { createLights } from './lights.js';
@@ -20,6 +21,8 @@ export function createScene(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // only redrawn when the island turns
+  renderer.shadowMap.needsUpdate = true;
 
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
@@ -70,7 +73,7 @@ export function createScene(container) {
     const step = (now) => {
       const progress = duration ? THREE.MathUtils.clamp((now - start) / duration, 0, 1) : 1;
       setNight(from + (to - from) * THREE.MathUtils.smoothstep(progress, 0, 1));
-      render();
+      if (!animations.isRunning()) render();
       if (progress < 1) themeFrame = requestAnimationFrame(step);
     };
     themeFrame = requestAnimationFrame(step);
@@ -78,8 +81,9 @@ export function createScene(container) {
 
   canvas.setAttribute('aria-label', LABELS[getTheme()]);
   setNight(night);
+  const animations = createAnimations({ container, canvas, camera, renderer, world, character, render });
   onThemeChange(changeTheme);
   new ResizeObserver(resize).observe(container);
 
-  return { scene, camera, world, renderer, render };
+  return { scene, camera, world, renderer, render, animations };
 }
