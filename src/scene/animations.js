@@ -11,6 +11,7 @@ const BLINK = { every: 3.8, close: 0.07, hold: 0.07, open: 0.11 };
 // The cube rests in her hands, rises just above them, makes one slow turn and comes
 // back. It shrinks a little on the way so that its corners clear her hands and chin.
 const FLOAT = { rest: 2, rise: 1.3, hover: 9, up: 4.6, forward: 5, scale: 0.85, bob: 0.4 };
+const BURST = { out: 0.5, hold: 0.25, back: 0.75 };
 
 const DRAG = { speed: 0.009, friction: 4, clickTolerance: 6 };
 
@@ -19,7 +20,10 @@ const easeOut = (t) => 1 - (1 - t) ** 3;
 export function createAnimations({ container, canvas, camera, renderer, world, character, render }) {
   const cube = character.getObjectByName('cube');
   const spin = character.getObjectByName('cube-spin');
+  const pieces = character.getObjectByName('cube-pieces');
+  const glint = character.getObjectByName('cube-glint');
   const eyelids = character.getObjectByName('eyelids');
+  const body = character.getObjectByName('body');
   const cubeHome = cube.position.clone();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -60,7 +64,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
   let floatTime = 0;
 
   function updateCube(delta) {
-    if (time > INTRO.duration) floatTime += delta;
+    if (time > INTRO.duration && !burst) floatTime += delta;
     const { rest, rise, hover } = FLOAT;
     const t = floatTime % (rest + rise + hover + rise);
     const lift = smoothstep(t, rest, rest + rise) - smoothstep(t, rest + rise + hover, rest + 2 * rise + hover);
@@ -73,7 +77,78 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     spin.rotation.y = TURN * turn - 0.6 * Math.sin(TURN * turn);
   }
 
+  /* ---------- Burst ---------- */
+
+  const homes = [];
+  const matrix = new THREE.Matrix4();
+  for (let i = 0; i < pieces.count; i++) {
+    pieces.getMatrixAt(i, matrix);
+    homes.push(new THREE.Vector3().setFromMatrixPosition(matrix));
+  }
+  let burst = null;
+
+  function startBurst() {
+    if (burst || reducedMotion.matches || time < INTRO.duration) return;
+    // Away from her body: the pieces that would fly backwards are sent forwards
+    const up = new THREE.Vector3(0, 1, 0);
+    const targets = homes.map((home, i) => {
+      const direction = home.clone().normalize().applyAxisAngle(up, spin.rotation.y);
+      direction.x += random(i, 1) - 0.5;
+      direction.y += random(i, 2) * 0.9 - 0.25;
+      direction.z = Math.abs(direction.z) + 0.5 * random(i, 3);
+      return direction
+        .normalize()
+        .multiplyScalar(8 + 16 * random(i, 5))
+        .applyAxisAngle(up, -spin.rotation.y);
+    });
+    burst = { time: 0, targets };
+  }
+
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const euler = new THREE.Euler();
+  const scale = new THREE.Vector3();
+
+  function updateBurst(delta) {
+    if (!burst) return;
+    burst.time += delta;
+    const { out, hold, back } = BURST;
+    const spread =
+      easeOut(clamp(burst.time / out, 0, 1)) - smoothstep(burst.time, out + hold, out + hold + back);
+    const done = burst.time >= out + hold + back;
+
+    homes.forEach((home, i) => {
+      const amount = done ? 0 : spread;
+      position.copy(home).addScaledVector(burst.targets[i], amount);
+      euler.set(amount * 5 * (random(i, 6) - 0.5), amount * 5 * (random(i, 7) - 0.5), 0);
+      scale.setScalar(1 + 0.35 * amount);
+      pieces.setMatrixAt(i, matrix.compose(position, quaternion.setFromEuler(euler), scale));
+    });
+    pieces.instanceMatrix.needsUpdate = true;
+    glint.visible = done;
+    if (done) burst = null;
+  }
+
   /* ---------- Mouse and touch ---------- */
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  // A little bigger than the cube, so it is easy to tap
+  const target = new THREE.Mesh(new THREE.BoxGeometry(11, 11, 11), new THREE.MeshBasicMaterial({ visible: false }));
+  spin.add(target);
+
+  function isOverCube(event) {
+    const box = canvas.getBoundingClientRect();
+    pointer.set(
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      1 - ((event.clientY - box.top) / box.height) * 2,
+    );
+    raycaster.setFromCamera(pointer, camera);
+    const [hit] = raycaster.intersectObject(target);
+    if (!hit) return false;
+    const [bodyHit] = raycaster.intersectObject(body); // she may be in front of it
+    return !bodyHit || bodyHit.distance > hit.distance - 3;
+  }
 
   let drag = null;
 
@@ -85,7 +160,13 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
   });
 
   canvas.addEventListener('pointermove', (event) => {
-    if (!drag || !event.isPrimary) return;
+    if (!event.isPrimary) return;
+    if (!drag) {
+      if (event.pointerType === 'mouse') {
+        canvas.classList.toggle('is-over-cube', !reducedMotion.matches && isOverCube(event));
+      }
+      return;
+    }
     if (!drag.moved) {
       const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
       if (distance < DRAG.clickTolerance) return;
@@ -104,11 +185,13 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
 
   function endDrag(event) {
     if (!drag || !event.isPrimary) return;
+    const isClick = event.type === 'pointerup' && !drag.moved;
     // No momentum if the pointer stopped before letting go
     if (event.timeStamp - drag.at > 80) velocity = 0;
     velocity = clamp(velocity, -8, 8);
     drag = null;
     canvas.classList.remove('is-dragging');
+    if (isClick && isOverCube(event)) startBurst();
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag); // the browser took over to scroll
@@ -139,6 +222,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     updateWorld();
     updateBody();
     updateCube(delta);
+    updateBurst(delta);
     render();
   }
 
@@ -147,6 +231,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     time = Math.max(time, INTRO.duration);
     velocity = 0;
     floatTime = 0;
+    if (burst) updateBurst(Infinity);
     updateWorld();
     character.scale.y = 1;
     eyelids.visible = false;
@@ -177,6 +262,6 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
   return {
     isRunning,
     /** Used by the test captures */
-    state: () => ({ time, yaw, floatTime, blinking: eyelids.visible }),
+    state: () => ({ time, yaw, floatTime, bursting: Boolean(burst), blinking: eyelids.visible }),
   };
 }
