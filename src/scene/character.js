@@ -208,3 +208,58 @@ function addBody(voxels) {
   pair(voxels, 2, 7, 51, 52, -3, 6, 'shoe');
   pair(voxels, 2, 7, 53, 53, -3, 6, 'sole');
 }
+
+/** The golden cube is its own object, so it can float and burst later on. */
+function createCube() {
+  const size = 9;
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  // Box faces come in the order +x, -x, +y, -y, +z, -z, with 4 corners each.
+  const faces = [CUBE.side, CUBE.side, CUBE.top, CUBE.side, CUBE.front, CUBE.front];
+  const colors = faces.flatMap((face) => {
+    const { r, g, b } = new THREE.Color(face);
+    return Array(4).fill([r, g, b]).flat();
+  });
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+  const half = (size - 1) / 2;
+  const positions = [];
+  for (let x = -half; x <= half; x++)
+    for (let y = -half; y <= half; y++)
+      for (let z = -half; z <= half; z++)
+        if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) === half) positions.push([x, y, z]);
+
+  const matrix = new THREE.Matrix4();
+  const mesh = new THREE.InstancedMesh(
+    geometry,
+    // Unlit: its three golds stay exact by day, and it glows by night.
+    new THREE.MeshBasicMaterial({ vertexColors: true }),
+    positions.length,
+  );
+  positions.forEach((position, i) => mesh.setMatrixAt(i, matrix.makeTranslation(...position)));
+
+  const glint = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 2, 0.2),
+    new THREE.MeshBasicMaterial({ color: COLOR.white }),
+  );
+  glint.position.set(-2, 0.5, half + 0.5);
+
+  const cube = new THREE.Group();
+  cube.name = 'cube';
+  cube.add(mesh, glint);
+  cube.position.set(0, GROUND_ROW - 41 + 0.5, 10);
+  return cube;
+}
+
+export function createCharacter() {
+  const voxels = new Voxels();
+  addBody(voxels);
+  addHead(voxels);
+
+  const body = voxels.toMesh(COLOR, { flatShaded: ['white', 'eye'], softShaded: ['skin', 'cheek', 'mouth'] });
+  body.castShadow = true;
+
+  const character = new THREE.Group();
+  character.name = 'character';
+  character.add(body, createCube());
+  return character;
+}
