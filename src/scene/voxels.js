@@ -28,11 +28,20 @@ export class Voxels {
     );
   }
 
+  /** How buried a voxel is: 0 on a flat surface or an edge, 1 deep in a hollow. */
+  hollow({ x, y, z }) {
+    let filled = 0;
+    for (let dx = -2; dx <= 2; dx++)
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dz = -2; dz <= 2; dz++) if (this.has(x + dx, y + dy, z + dz)) filled++;
+    return Math.max(0, filled - 78) / 47; // a flat surface has 75 of its 125 neighbours filled
+  }
+
   /**
-   * Draws only the voxels that can be seen.
+   * Draws only the voxels that can be seen, a little darker in the hollows.
    * `palette` maps colour names to hex values.
    */
-  toMesh(palette, { size = 1 } = {}) {
+  toMesh(palette, { size = 1, flatShaded = [], softShaded = [] } = {}) {
     const visible = [...this.map.values()].filter((voxel) => !this.isHidden(voxel));
     const mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(size, size, size),
@@ -42,9 +51,10 @@ export class Voxels {
     const matrix = new THREE.Matrix4();
     const color = new THREE.Color();
     visible.forEach((voxel, i) => {
+      const depth = flatShaded.includes(voxel.color) ? 0 : softShaded.includes(voxel.color) ? 0.15 : 0.55;
       matrix.makeTranslation(voxel.x * size, (voxel.y + 0.5) * size, voxel.z * size);
       mesh.setMatrixAt(i, matrix);
-      mesh.setColorAt(i, color.set(palette[voxel.color]));
+      mesh.setColorAt(i, color.set(palette[voxel.color]).multiplyScalar(1 - depth * this.hollow(voxel)));
     });
     return mesh;
   }
