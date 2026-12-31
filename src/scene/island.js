@@ -23,6 +23,12 @@ const DUNES = [
   [-15, 6, 3.5, 3, 1.6],
 ];
 
+// Small white sparkles around her, as on the avatar (in character voxels)
+const SPARKLES = [
+  [-9, 17, 13], [8, 16, 12], [-15, 13, 12], [15, 11, 14], [-24, 20, 4], [29, 15, 6],
+  [-22, 31, 6], [-30, 25, -10], [19, 6, 18], [-13, 5, 20], [6, 22, -20], [-10, 34, -19],
+];
+
 function duneLevel(x, z, distance) {
   let height = 0;
   for (const [cx, cz, sx, sz, h] of DUNES) {
@@ -59,8 +65,17 @@ export function createIsland() {
   ground.castShadow = true;
   ground.receiveShadow = true;
 
+  const sparkles = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshBasicMaterial({ color: '#ffffff' }),
+    SPARKLES.length,
+  );
+  sparkles.name = 'sparkles';
+  const matrix = new THREE.Matrix4();
+  SPARKLES.forEach((position, i) => sparkles.setMatrixAt(i, matrix.makeTranslation(...position)));
+
   const island = new THREE.Group();
   island.name = 'island';
-  island.add(ground);
+  island.add(ground, sparkles);
   return island;
 }
