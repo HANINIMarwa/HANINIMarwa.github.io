@@ -1,18 +1,24 @@
 import * as THREE from 'three';
 import { random } from './voxels.js';
 
-const { clamp, lerp } = THREE.MathUtils;
+const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const TURN = Math.PI * 2;
 
 const INTRO = { duration: 1.5, turns: 1.5, scale: 0.55 };
 const BREATH = { period: 3.6, amount: 0.012 };
 const BLINK = { every: 3.8, close: 0.07, hold: 0.07, open: 0.11 };
 
+// The cube rests in her hands, rises just above them, makes one slow turn and comes
+// back. It shrinks a little on the way so that its corners clear her hands and chin.
+const FLOAT = { rest: 2, rise: 1.3, hover: 9, up: 4.6, forward: 5, scale: 0.85, bob: 0.4 };
 
 const easeOut = (t) => 1 - (1 - t) ** 3;
 
 export function createAnimations({ container, canvas, camera, renderer, world, character, render }) {
+  const cube = character.getObjectByName('cube');
+  const spin = character.getObjectByName('cube-spin');
   const eyelids = character.getObjectByName('eyelids');
+  const cubeHome = cube.position.clone();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let time = 0; // seconds of animation actually played, pauses excluded
@@ -46,6 +52,24 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     eyelids.children.forEach((lid) => (lid.scale.y = Math.max(closed, 0.01)));
   }
 
+  /* ---------- Floating cube ---------- */
+
+  let floatTime = 0;
+
+  function updateCube(delta) {
+    if (time > INTRO.duration) floatTime += delta;
+    const { rest, rise, hover } = FLOAT;
+    const t = floatTime % (rest + rise + hover + rise);
+    const lift = smoothstep(t, rest, rest + rise) - smoothstep(t, rest + rise + hover, rest + 2 * rise + hover);
+    const turn = clamp((t - rest - rise) / hover, 0, 1);
+    const bob = FLOAT.bob * (1 - Math.cos(turn * 3 * TURN));
+
+    cube.position.set(cubeHome.x, cubeHome.y + FLOAT.up * lift + bob, cubeHome.z + FLOAT.forward * lift);
+    cube.scale.setScalar(lerp(1, FLOAT.scale, lift));
+    // Starts and stops gently, almost constant speed in between
+    spin.rotation.y = TURN * turn - 0.6 * Math.sin(TURN * turn);
+  }
+
   /* ---------- Loop: runs only while the scene is on screen ---------- */
 
   let frame = 0;
@@ -63,15 +87,18 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     time += delta;
     updateWorld();
     updateBody();
+    updateCube(delta);
     render();
   }
 
   /** Reduced motion: the finished pose, only turned by the visitor. */
   function drawStill() {
     time = Math.max(time, INTRO.duration);
+    floatTime = 0;
     updateWorld();
     character.scale.y = 1;
     eyelids.visible = false;
+    updateCube(0);
     render();
   }
 
@@ -98,6 +125,6 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
   return {
     isRunning,
     /** Used by the test captures */
-    state: () => ({ time, yaw, blinking: eyelids.visible }),
+    state: () => ({ time, yaw, floatTime, blinking: eyelids.visible }),
   };
 }
