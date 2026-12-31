@@ -1,3 +1,4 @@
+import { initTheme } from './theme.js';
 import { projects } from './data/projects.js';
 
 function projectCard({ name, url, description }) {
@@ -25,4 +26,5 @@ function projectCard({ name, url, description }) {
   return item;
 }
 
+initTheme();
 document.getElementById('project-list').append(...projects.map(projectCard));
