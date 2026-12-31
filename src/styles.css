@@ -200,3 +200,60 @@ a {
   min-height: 0;
   image-rendering: pixelated;
 }
+
+/* ---------- Content column ---------- */
+
+.column {
+  max-width: calc(var(--column) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 32px var(--gutter) 96px;
+}
+
+.column > section + section {
+  margin-top: 56px;
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+h1 {
+  font: 600 clamp(2.25rem, 9vw, 3.25rem) / 1.05 var(--font-display);
+}
+
+.intro__role {
+  max-width: 24em;
+  margin-top: 10px;
+  color: var(--text-soft);
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.intro__avatar {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font: 600 1.625rem/1.2 var(--font-display);
+}
+
+/* The avatar's golden cube, drawn flat */
+h2::before {
+  width: 16px;
+  height: 16px;
+  background:
+    linear-gradient(var(--cube-top) 0 0) top / 100% 25% no-repeat,
+    linear-gradient(var(--cube-side) 0 0) right / 35% 100% no-repeat,
+    var(--cube-front);
+  content: '';
+}
