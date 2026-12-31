@@ -330,3 +330,37 @@ h2::before {
 .contact a {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  html {
+    scroll-padding-top: 16px;
+  }
+
+  .site-header {
+    position: static;
+  }
+
+  .site-header__inner {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+
+  .site-nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+    order: 1;
+    gap: 8px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro__avatar {
+    width: 88px;
+    height: 88px;
+  }
+}
