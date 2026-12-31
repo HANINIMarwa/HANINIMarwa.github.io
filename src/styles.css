@@ -191,6 +191,7 @@ a {
   height: 45vh;
   height: 45svh;
   min-height: 260px;
+  overflow: hidden;
   place-items: center;
 }
 
@@ -199,6 +200,15 @@ a {
   height: min(100%, 460px);
   min-height: 0;
   image-rendering: pixelated;
+}
+
+/* With JavaScript, the image only shows if the 3D scene could not start */
+.js .scene:not(.scene--fallback) .scene__fallback {
+  display: none;
+}
+
+.scene canvas {
+  display: block;
 }
 
 /* ---------- Content column ---------- */

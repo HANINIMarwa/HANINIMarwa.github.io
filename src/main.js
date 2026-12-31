@@ -28,3 +28,15 @@ function projectCard({ name, url, description }) {
 
 initTheme();
 document.getElementById('project-list').append(...projects.map(projectCard));
+
+// Three.js is loaded after the text, so the page can be read straight away.
+const container = document.getElementById('scene');
+import('./scene/scene.js')
+  .then(({ createScene }) => {
+    const view = createScene(container);
+    if (import.meta.env.DEV) window.portfolioScene = view; // used for test captures
+  })
+  .catch((error) => {
+    console.warn('3D scene unavailable, showing the avatar instead.', error);
+    container.classList.add('scene--fallback');
+  });
