@@ -11,6 +11,18 @@
     <meta name="theme-color" content="#fff1e4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
+    <!-- Runs before the first paint, so the wrong theme never flashes.
+         src/theme.js takes over afterwards. -->
+    <script>
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
 
