@@ -48,14 +48,13 @@ export function createLights(character) {
   const cube = character.getObjectByName('cube');
   // In front of the cube, so that it also reaches her face
   const cubeLight = new THREE.PointLight('#ffd594', 0, 90, 2);
-  cubeLight.position.copy(cube.position).add(new THREE.Vector3(0, 5, 16));
+  cubeLight.position.set(0, 5, 16);
   const glow = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false }),
   );
   glow.scale.setScalar(44);
-  glow.position.copy(cube.position);
-  character.add(cubeLight, glow);
-  const cubeMaterial = cube.children[0].material;
+  cube.add(cubeLight, glow);
+  const cubeMaterial = cube.getObjectByName('cube-pieces').material;
 
   const group = new THREE.Group();
   group.name = 'lights';

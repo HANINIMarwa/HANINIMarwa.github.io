@@ -236,16 +236,22 @@ function createCube() {
     positions.length,
   );
   positions.forEach((position, i) => mesh.setMatrixAt(i, matrix.makeTranslation(...position)));
+  mesh.name = 'cube-pieces';
+  mesh.frustumCulled = false; // the pieces fly away when it bursts
 
   const glint = new THREE.Mesh(
     new THREE.BoxGeometry(1, 2, 0.2),
     new THREE.MeshBasicMaterial({ color: COLOR.white }),
   );
+  glint.name = 'cube-glint';
   glint.position.set(-2, 0.5, half + 0.5);
 
   const cube = new THREE.Group();
-  cube.name = 'cube';
-  cube.add(mesh, glint);
+  cube.name = 'cube'; // moves; its lights follow
+  const spin = new THREE.Group();
+  spin.name = 'cube-spin'; // turns; its lights do not
+  spin.add(mesh, glint);
+  cube.add(spin);
   cube.position.set(0, GROUND_ROW - 41 + 0.5, 10);
   return cube;
 }
@@ -256,6 +262,7 @@ export function createCharacter() {
   addHead(voxels);
 
   const body = voxels.toMesh(COLOR, { flatShaded: ['white', 'eye'], softShaded: ['skin', 'cheek', 'mouth'] });
+  body.name = 'body';
   body.castShadow = true;
 
   const character = new THREE.Group();
