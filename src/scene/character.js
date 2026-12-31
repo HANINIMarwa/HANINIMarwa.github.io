@@ -183,3 +183,28 @@ function addHead(voxels) {
   }
   pair(voxels, 11, 11, 29, 30, 10, 12, 'gold'); // earrings
 }
+
+function addBody(voxels) {
+  // Jacket: torso, shoulders, high collar, dark hem
+  box(voxels, -7, 7, 35, 45, -4, 4, 'jacket');
+  box(voxels, -8, 8, 36, 38, -3, 3, 'jacket');
+  box(voxels, -4, 4, 33, 36, -4, 5, 'jacket');
+  box(voxels, -7, 7, 46, 46, -4, 4, 'jacketDark');
+  box(voxels, 0, 0, 35, 35, 6, 6, 'button');
+
+  // Arms: down from the shoulders, then forward to the cube
+  pair(voxels, 8, 10, 37, 45, -3, 3, 'jacket');
+  pair(voxels, 11, 11, 39, 45, -2, 3, 'jacket');
+  pair(voxels, 8, 10, 40, 45, 4, 8, 'jacket');
+  pair(voxels, 8, 10, 40, 44, 9, 11, 'jacket');
+  pair(voxels, 8, 11, 45, 45, -3, 8, 'jacketDark');
+  // Hands: x = 5 is right against the side of the cube (which ends at 4.5)
+  pair(voxels, 5, 7, 41, 43, 8, 12, 'skin');
+
+  // Jeans and shoes
+  box(voxels, -6, 6, 47, 48, -3, 3, 'jean');
+  pair(voxels, 1, 6, 49, 51, -3, 3, 'jean');
+  pair(voxels, 1, 1, 49, 51, -3, 3, 'jeanDark');
+  pair(voxels, 2, 7, 51, 52, -3, 6, 'shoe');
+  pair(voxels, 2, 7, 53, 53, -3, 6, 'sole');
+}
