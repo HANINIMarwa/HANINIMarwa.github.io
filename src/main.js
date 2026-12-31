@@ -1,4 +1,4 @@
-import { initPanels } from './panels.js';
+import { getSection, initPanels, onSectionChange, openSection } from './panels.js';
 import { initTheme } from './theme.js';
 import { projects } from './data/projects.js';
 
@@ -33,11 +33,26 @@ initTheme();
 document.getElementById('project-list').append(...projects.map(projectCard));
 initPanels();
 
+/** Pointing at a label or menu entry, or reaching it with the keyboard, wakes its object. */
+function linkLabels(view) {
+  for (const trigger of document.querySelectorAll('[data-section]')) {
+    const on = () => view.setHighlight(trigger.dataset.section);
+    const off = () => view.setHighlight(null);
+    trigger.addEventListener('pointerenter', on);
+    trigger.addEventListener('pointerleave', off);
+    trigger.addEventListener('focus', () => trigger.matches(':focus-visible') && on());
+    trigger.addEventListener('blur', off);
+  }
+}
+
 // Three.js is loaded after the text, so the page can be read straight away.
 const container = document.getElementById('scene');
 import('./scene/scene.js')
   .then(({ createScene }) => {
-    const view = createScene(container);
+    const view = createScene(container, { onSelect: openSection });
+    view.setSection(getSection());
+    onSectionChange(view.setSection);
+    linkLabels(view);
     if (import.meta.env.DEV) window.portfolioScene = view; // used for test captures
   })
   .catch((error) => {

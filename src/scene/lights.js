@@ -29,6 +29,15 @@ function glowTexture() {
   return texture;
 }
 
+/** Soft golden light around an object. */
+export function createGlow(size) {
+  const glow = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false }),
+  );
+  glow.scale.setScalar(size);
+  return glow;
+}
+
 /** `character` carries the cube, which is the main light at night. */
 export function createLights(character) {
   const sky = new THREE.HemisphereLight();
@@ -49,10 +58,7 @@ export function createLights(character) {
   // In front of the cube, so that it also reaches her face
   const cubeLight = new THREE.PointLight('#ffd594', 0, 90, 2);
   cubeLight.position.set(0, 5, 16);
-  const glow = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false }),
-  );
-  glow.scale.setScalar(44);
+  const glow = createGlow(44);
   cube.add(cubeLight, glow);
   const cubeMaterial = cube.getObjectByName('cube-pieces').material;
 

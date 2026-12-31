@@ -23,10 +23,16 @@ const DUNES = [
   [-15, 6, 3.5, 3, 1.6],
 ];
 
+// Flat places kept free of dunes: x, z, inner and outer radius, in cells
+const CLEARINGS = [
+  [0, 0, 6, 11], // where she stands
+  [7.5, 7.5, 4.5, 6.5], // the chest
+];
+
 // Small white sparkles around her, as on the avatar (in character voxels)
 const SPARKLES = [
   [-9, 17, 13], [8, 16, 12], [-15, 13, 12], [15, 11, 14], [-24, 20, 4], [29, 15, 6],
-  [-22, 31, 6], [-30, 25, -10], [19, 6, 18], [-13, 5, 20], [6, 22, -20], [-10, 34, -19],
+  [-22, 31, 6], [-30, 25, -10], [25, 10, 12], [-13, 5, 20], [6, 22, -20], [-10, 34, -19],
 ];
 
 function duneLevel(x, z, distance) {
@@ -34,8 +40,10 @@ function duneLevel(x, z, distance) {
   for (const [cx, cz, sx, sz, h] of DUNES) {
     height += h * Math.exp(-(((x - cx) / sx) ** 2) - ((z - cz) / sz) ** 2);
   }
-  // Keep a flat clearing where she stands
-  const clearing = THREE.MathUtils.smoothstep(Math.hypot(x, z), 6, 11);
+  let clearing = 1;
+  for (const [cx, cz, inner, outer] of CLEARINGS) {
+    clearing *= THREE.MathUtils.smoothstep(Math.hypot(x - cx, z - cz), inner, outer);
+  }
   const shore = 1 - distance ** 5; // slope down to the edge instead of a cliff
   return Math.round(height * clearing * shore);
 }

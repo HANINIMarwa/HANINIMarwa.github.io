@@ -11,11 +11,17 @@ const CLOSE_ICON =
 
 const listeners = new Set();
 let current = null;
+let openFromScene = null;
 
 /** Calls `callback(id)` when a section opens, and `callback(null)` back on the island. */
 export function onSectionChange(callback) {
   listeners.add(callback);
   return () => listeners.delete(callback);
+}
+
+/** Opens a section from the 3D scene, as a click on its label would. */
+export function openSection(id) {
+  openFromScene?.(id);
 }
 
 export function getSection() {
@@ -73,6 +79,11 @@ export function initPanels() {
     else history.pushState({ fromIsland: true }, '', `#${id}`);
     show(id);
   }
+
+  openFromScene = (id) => {
+    opener = document.querySelector(`.label[data-section="${id}"]`);
+    open(id);
+  };
 
   function close() {
     if (!current) return;

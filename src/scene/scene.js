@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getTheme, onThemeChange } from '../theme.js';
 import { createAnimations } from './animations.js';
 import { createCharacter } from './character.js';
+import { createChest } from './chest.js';
 import { createIsland } from './island.js';
 import { createLights } from './lights.js';
 import { createSky } from './sky.js';
@@ -17,8 +18,11 @@ const LABELS = {
   dark: 'Voxel scene at night: Marwa stands on a small floating desert island, lit by her golden cube',
 };
 
-/** Builds the 3D scene inside `container`. Throws if WebGL is not available. */
-export function createScene(container) {
+/**
+ * Builds the 3D scene inside `container`. Throws if WebGL is not available.
+ * `onSelect(section)` is called when the visitor clicks an object of the island.
+ */
+export function createScene(container, { onSelect }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -40,7 +44,10 @@ export function createScene(container) {
   const scene = new THREE.Scene();
   const character = createCharacter();
   const world = new THREE.Group(); // what turns: the island and her
-  world.add(createIsland(), character);
+  const chest = createChest();
+  chest.group.position.set(15, 0, 15);
+  chest.group.rotation.y = -0.22;
+  world.add(createIsland(), character, chest.group);
   const lights = createLights(character);
   const sky = createSky();
   scene.add(world, lights.group, sky.group);
@@ -90,9 +97,17 @@ export function createScene(container) {
 
   canvas.setAttribute('aria-label', LABELS[getTheme()]);
   setNight(night);
-  const animations = createAnimations({ container, canvas, camera, renderer, world, character, render });
+  const animations = createAnimations({
+    container, canvas, camera, renderer, world, character, render,
+    objects: { cv: chest },
+    onSelect,
+  });
   onThemeChange(changeTheme);
   new ResizeObserver(resize).observe(container);
 
-  return { scene, camera, world, renderer, render, animations };
+  return {
+    scene, camera, world, renderer, render, animations,
+    setSection: animations.setSection,
+    setHighlight: animations.setHighlight,
+  };
 }

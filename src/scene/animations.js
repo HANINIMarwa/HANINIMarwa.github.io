@@ -17,7 +17,10 @@ const DRAG = { speed: 0.009, friction: 4, clickTolerance: 6 };
 
 const easeOut = (t) => 1 - (1 - t) ** 3;
 
-export function createAnimations({ container, canvas, camera, renderer, world, character, render }) {
+/** `objects` maps section names to the island objects that open them. */
+export function createAnimations({
+  container, canvas, camera, renderer, world, character, render, objects, onSelect,
+}) {
   const cube = character.getObjectByName('cube');
   const spin = character.getObjectByName('cube-spin');
   const pieces = character.getObjectByName('cube-pieces');
@@ -129,6 +132,27 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     if (done) burst = null;
   }
 
+  /* ---------- Objects of the island ---------- */
+
+  function updateObjects(delta) {
+    for (const object of Object.values(objects)) object.update(delta, time);
+  }
+
+  let section = null;
+  function setSection(id) {
+    section = id;
+    for (const [name, object] of Object.entries(objects)) object.setOpen(name === id);
+    if (!isRunning()) drawStill();
+  }
+
+  let highlight = null;
+  function setHighlight(id) {
+    if (id === highlight) return;
+    highlight = id;
+    for (const [name, object] of Object.entries(objects)) object.setHighlighted(name === id);
+    if (!isRunning()) drawStill();
+  }
+
   /* ---------- Mouse and touch ---------- */
 
   const raycaster = new THREE.Raycaster();
@@ -137,20 +161,25 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
   const target = new THREE.Mesh(new THREE.BoxGeometry(11, 11, 11), new THREE.MeshBasicMaterial({ visible: false }));
   spin.add(target);
 
-  function isOverCube(event) {
+  /** What is under the pointer: 'cube', a section name, or null. */
+  function pick(event) {
     const box = canvas.getBoundingClientRect();
     pointer.set(
       ((event.clientX - box.left) / box.width) * 2 - 1,
       1 - ((event.clientY - box.top) / box.height) * 2,
     );
     raycaster.setFromCamera(pointer, camera);
-    const [hit] = raycaster.intersectObject(target);
-    if (!hit) return false;
+    const targets = [target, ...Object.values(objects).map((object) => object.target)];
+    const [hit] = raycaster.intersectObjects(targets);
+    if (!hit) return null;
     const [bodyHit] = raycaster.intersectObject(body); // she may be in front of it
-    return !bodyHit || bodyHit.distance > hit.distance - 3;
+    if (bodyHit && bodyHit.distance < hit.distance - 3) return null;
+    if (hit.object === target) return 'cube';
+    return Object.keys(objects).find((name) => objects[name].target === hit.object);
   }
 
   let drag = null;
+  let wasDragged = false;
 
   canvas.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -163,7 +192,10 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     if (!event.isPrimary) return;
     if (!drag) {
       if (event.pointerType === 'mouse') {
-        canvas.classList.toggle('is-over-cube', !reducedMotion.matches && isOverCube(event));
+        const picked = pick(event);
+        const isObject = Boolean(picked) && picked !== 'cube';
+        canvas.classList.toggle('is-over-object', isObject || (picked === 'cube' && !reducedMotion.matches));
+        setHighlight(isObject ? picked : null);
       }
       return;
     }
@@ -185,16 +217,27 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
 
   function endDrag(event) {
     if (!drag || !event.isPrimary) return;
-    const isClick = event.type === 'pointerup' && !drag.moved;
+    wasDragged = drag.moved;
     // No momentum if the pointer stopped before letting go
     if (event.timeStamp - drag.at > 80) velocity = 0;
     velocity = clamp(velocity, -8, 8);
     drag = null;
     canvas.classList.remove('is-dragging');
-    if (isClick && isOverCube(event)) startBurst();
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag); // the browser took over to scroll
+
+  canvas.addEventListener('pointerleave', () => setHighlight(null));
+
+  canvas.addEventListener('click', (event) => {
+    if (wasDragged) return;
+    const picked = pick(event);
+    if (picked === 'cube') startBurst();
+    else if (picked) {
+      event.stopPropagation(); // a click outside the panel would close it
+      onSelect(picked);
+    }
+  });
 
   function updateMomentum(delta) {
     if (drag || !velocity) return;
@@ -223,6 +266,7 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     updateBody();
     updateCube(delta);
     updateBurst(delta);
+    updateObjects(delta);
     render();
   }
 
@@ -236,6 +280,8 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
     character.scale.y = 1;
     eyelids.visible = false;
     updateCube(0);
+    updateObjects(Infinity); // the lid first,
+    updateObjects(Infinity); // then the scroll that waits for it
     render();
   }
 
@@ -261,7 +307,9 @@ export function createAnimations({ container, canvas, camera, renderer, world, c
 
   return {
     isRunning,
+    setSection,
+    setHighlight,
     /** Used by the test captures */
-    state: () => ({ time, yaw, floatTime, bursting: Boolean(burst), blinking: eyelids.visible }),
+    state: () => ({ time, yaw, floatTime, section, bursting: Boolean(burst), blinking: eyelids.visible }),
   };
 }
