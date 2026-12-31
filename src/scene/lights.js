@@ -5,14 +5,29 @@ const DAY = {
   sky: ['#fff8f2', 2], ground: '#f4ddd2',
   key: ['#fff3e4', 1.7],
   rim: ['#ffb880', 1.5],
-  cube: 0,
+  cube: 0, glow: 0,
 };
 const NIGHT = {
   sky: ['#beb0d6', 2.05], ground: '#7a6284',
   key: ['#aaa4ea', 0.9],
   rim: ['#c3b8ff', 2.4],
-  cube: 1050,
+  cube: 1050, glow: 0.55,
 };
+
+function glowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(255, 205, 100, 1)');
+  gradient.addColorStop(0.35, 'rgba(255, 190, 80, 0.45)');
+  gradient.addColorStop(1, 'rgba(255, 180, 70, 0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
 /** `character` carries the cube, which is the main light at night. */
 export function createLights(character) {
@@ -34,7 +49,12 @@ export function createLights(character) {
   // In front of the cube, so that it also reaches her face
   const cubeLight = new THREE.PointLight('#ffd594', 0, 90, 2);
   cubeLight.position.copy(cube.position).add(new THREE.Vector3(0, 5, 16));
-  character.add(cubeLight);
+  const glow = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false }),
+  );
+  glow.scale.setScalar(44);
+  glow.position.copy(cube.position);
+  character.add(cubeLight, glow);
   const cubeMaterial = cube.children[0].material;
 
   const group = new THREE.Group();
@@ -59,6 +79,8 @@ export function createLights(character) {
       blend(rim, 'rim', night);
       cubeLight.intensity = mix(DAY.cube, NIGHT.cube, night);
       cubeMaterial.color.setScalar(mix(1, 1.25, night));
+      glow.material.opacity = mix(DAY.glow, NIGHT.glow, night);
+      glow.visible = night > 0;
     },
   };
 }
