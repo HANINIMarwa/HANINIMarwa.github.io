@@ -312,3 +312,21 @@ h2::before {
 .project:hover .project__hint {
   text-decoration: underline;
 }
+
+.experience li + li {
+  margin-top: 8px;
+}
+
+.contact li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  padding: 4px 0;
+}
+
+.contact span {
+  color: var(--text-soft);
+}
+
+.contact a {
+  overflow-wrap: anywhere;
+}
