@@ -1,7 +1,7 @@
 import { initTheme } from './theme.js';
 import { projects } from './data/projects.js';
 
-function projectCard({ name, url, description }) {
+function projectCard({ name, url, description, tools }) {
   const item = document.createElement('li');
   item.className = 'project';
 
@@ -12,11 +12,12 @@ function projectCard({ name, url, description }) {
   title.append(link);
   item.append(title);
 
-  if (description) {
-    const text = document.createElement('p');
-    text.textContent = description;
-    item.append(text);
-  }
+  const text = document.createElement('p');
+  text.textContent = description;
+  const toolList = document.createElement('p');
+  toolList.className = 'project__tools';
+  toolList.textContent = tools;
+  item.append(text, toolList);
 
   const hint = document.createElement('span');
   hint.className = 'project__hint';

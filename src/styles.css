@@ -331,8 +331,18 @@ h2::before {
   box-shadow: inset 0 -4px 0 var(--cube-front);
 }
 
-.project__hint {
+.project p {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.project .project__tools {
   margin-top: auto;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
+
+.project__hint {
   color: var(--accent);
   font-size: 0.9375rem;
 }
