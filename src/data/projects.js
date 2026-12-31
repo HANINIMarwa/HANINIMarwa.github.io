@@ -1,17 +1,16 @@
-// Written from each repository's README. Keep both in sync.
 export const projects = [
   {
     name: 'StreamPulse',
     url: 'https://github.com/HANINIMarwa/StreamPulse',
     description:
-      'A data pipeline for a fictional video-streaming platform. Every hour, Airflow moves new rows from PostgreSQL to a data lake, then to Snowflake. dbt tests the data and builds the tables behind a Power BI dashboard. All data is synthetic.',
+      'Personal project. A data pipeline for a video-streaming platform. Every hour, Airflow moves new rows from PostgreSQL to a data lake, then to Snowflake. dbt tests the data and builds the tables behind a Power BI dashboard.',
     tools: 'PostgreSQL, Airflow, Snowflake, dbt, Power\u00a0BI, Docker',
   },
   {
     name: 'Banking Lakehouse',
     url: 'https://github.com/HANINIMarwa/banking-lakehouse',
     description:
-      'A Databricks pipeline that finds bank clients at risk of leaving, and groups of clients linked by transfers. Data goes through bronze, silver and gold layers, and each alert comes with its reason. All data is synthetic.',
+      'Personal project. A Databricks pipeline that finds bank clients at risk of leaving, and groups of clients linked by transfers. Data goes through bronze, silver and gold layers, and each alert comes with its reason.',
     tools: 'Databricks, PySpark, Delta Lake, MLflow, NetworkX',
   },
   {

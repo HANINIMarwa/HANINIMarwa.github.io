@@ -1,4 +1,4 @@
-# Portfolio
+# Marwa HANINI – Portfolio
 
 My portfolio, with a small 3D scene made of voxels: my GitHub avatar on a floating desert island. It has a sunset theme and a night theme.
 
