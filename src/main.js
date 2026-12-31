@@ -7,10 +7,14 @@ function projectCard({ name, url, description, tools }) {
   item.className = 'project';
 
   const title = document.createElement('h3');
-  const link = document.createElement('a');
-  link.href = url;
-  link.textContent = name;
-  title.append(link);
+  if (url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = name;
+    title.append(link);
+  } else {
+    title.textContent = name;
+  }
   item.append(title);
 
   const text = document.createElement('p');
@@ -20,12 +24,13 @@ function projectCard({ name, url, description, tools }) {
   toolList.textContent = tools;
   item.append(text, toolList);
 
-
-  const hint = document.createElement('span');
-  hint.className = 'project__hint';
-  hint.setAttribute('aria-hidden', 'true');
-  hint.textContent = 'View on GitHub';
-  item.append(hint);
+  if (url) {
+    const hint = document.createElement('span');
+    hint.className = 'project__hint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = 'View on GitHub';
+    item.append(hint);
+  }
   return item;
 }
 

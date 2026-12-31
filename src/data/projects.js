@@ -21,10 +21,10 @@ export const projects = [
     tools: 'Python, Airflow, PostgreSQL, Elasticsearch, Django, React',
   },
   {
-    name: 'Anticipatory Solar Irradiance Forecasting',
-    url: 'https://github.com/HANINIMarwa/Anticipatory-Solar-Irradiance-Forecasting',
+    // No link: the repository is private
+    name: 'Real-Time Network Intrusion Detection',
     description:
-      'Forecasts hourly solar irradiance for five Saudi cities. A second model warns when the forecast is likely to be wrong, so that grid operators can prepare. Made with Reda Jelfa.',
-    tools: 'Python, scikit-learn, LightGBM, pandas',
+      'A streaming pipeline that detects suspicious network traffic in real time. Kafka receives the events, Spark Streaming analyses them as they arrive, and HDFS stores the results. University team project.',
+    tools: 'Apache Spark, Spark Streaming, Kafka, HDFS',
   },
 ];
