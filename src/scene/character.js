@@ -256,6 +256,24 @@ function createCube() {
   return cube;
 }
 
+/**
+ * Eyelids slide down over the top three rows of the eyes. The dark row left
+ * at the bottom reads as a closed eye. They hang from their top edge.
+ */
+function createEyelids() {
+  const geometry = new THREE.BoxGeometry(2, 3, 0.1).translate(0, -1.5, 0);
+  const material = new THREE.MeshLambertMaterial({ color: COLOR.skin });
+  const eyelids = new THREE.Group();
+  eyelids.name = 'eyelids';
+  for (const x of [-4.5, 4.5]) {
+    const lid = new THREE.Mesh(geometry, material);
+    lid.position.set(x, GROUND_ROW - 23 + 1, 11.56);
+    eyelids.add(lid);
+  }
+  eyelids.visible = false;
+  return eyelids;
+}
+
 export function createCharacter() {
   const voxels = new Voxels();
   addBody(voxels);
@@ -267,6 +285,6 @@ export function createCharacter() {
 
   const character = new THREE.Group();
   character.name = 'character';
-  character.add(body, createCube());
+  character.add(body, createEyelids(), createCube());
   return character;
 }
