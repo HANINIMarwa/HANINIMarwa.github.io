@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import { getTheme } from '../theme.js';
+import { getTheme, onThemeChange } from '../theme.js';
 import { createCharacter } from './character.js';
 import { createIsland } from './island.js';
 import { createLights } from './lights.js';
 import { createSky } from './sky.js';
+
+const THEME_DURATION = 600; // same as --theme-duration in styles.css
 
 // The part of the scene that must always be visible, in character voxels
 const VIEW = { width: 86, height: 86, centerY: 21 };
@@ -50,6 +52,7 @@ export function createScene(container) {
 
   // Sunset <-> night
   let night = getTheme() === 'dark' ? 1 : 0;
+  let themeFrame = 0;
 
   function setNight(value) {
     night = value;
@@ -57,8 +60,25 @@ export function createScene(container) {
     sky.setNight(night);
   }
 
+  function changeTheme(theme) {
+    canvas.setAttribute('aria-label', LABELS[theme]);
+    cancelAnimationFrame(themeFrame);
+    const from = night;
+    const to = theme === 'dark' ? 1 : 0;
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : THEME_DURATION;
+    const start = performance.now();
+    const step = (now) => {
+      const progress = duration ? THREE.MathUtils.clamp((now - start) / duration, 0, 1) : 1;
+      setNight(from + (to - from) * THREE.MathUtils.smoothstep(progress, 0, 1));
+      render();
+      if (progress < 1) themeFrame = requestAnimationFrame(step);
+    };
+    themeFrame = requestAnimationFrame(step);
+  }
+
   canvas.setAttribute('aria-label', LABELS[getTheme()]);
   setNight(night);
+  onThemeChange(changeTheme);
   new ResizeObserver(resize).observe(container);
 
   return { scene, camera, world, renderer, render };
