@@ -183,3 +183,20 @@ a {
 :root[data-theme='dark'] .icon-sun {
   display: none;
 }
+
+/* ---------- 3D scene ---------- */
+
+.scene {
+  display: grid;
+  height: 45vh;
+  height: 45svh;
+  min-height: 260px;
+  place-items: center;
+}
+
+.scene__fallback {
+  width: auto;
+  height: min(100%, 460px);
+  min-height: 0;
+  image-rendering: pixelated;
+}
