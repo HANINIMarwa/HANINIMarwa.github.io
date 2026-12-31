@@ -2,6 +2,8 @@
 
 My portfolio, with a small 3D scene made of voxels: my GitHub avatar on a floating desert island. It has a sunset theme and a night theme.
 
+**Live site:** https://haninimarwa.github.io
+
 ![The site in light and dark mode](docs/preview.png)
 
 ## How it works
@@ -25,7 +27,7 @@ npm run dev      # development server
 npm run build    # production files in dist/
 ```
 
-The `Deploy to GitHub Pages` workflow publishes the site. It is started by hand from the Actions tab.
+Each push to `main` publishes the site.
 
 ## Where things are
 
