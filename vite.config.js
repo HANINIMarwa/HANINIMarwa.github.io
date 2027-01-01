@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
 
-// Relative paths, so the build works both at a domain root and under
-// https://<user>.github.io/<repo>/.
-export default defineConfig({ base: './' });
+// The site is served at the root of https://haninimarwa.github.io/
+export default defineConfig({ base: '/' });
