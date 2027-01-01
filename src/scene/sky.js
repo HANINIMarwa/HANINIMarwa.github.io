@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAYER } from './studio.js';
 import { random } from './voxels.js';
 
 // The sky stays behind her when the island turns.
@@ -24,7 +25,7 @@ function cellColors(x, y) {
     // The moon is the same disc minus another disc: a crescent.
     const lit = Math.hypot(x + 4.5, y - 3) > SUN_RADIUS - 0.5;
     const crater = CRATERS.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) <= r);
-    return { day: SUN, night: lit ? (crater ? MOON_SHADE : MOON) : '#5a4064' };
+    return { isMoon: lit, day: SUN, night: lit ? (crater ? MOON_SHADE : MOON) : '#5a4064' };
   }
   return RINGS.find((ring) => distance <= ring.radius + 0.3);
 }
@@ -55,7 +56,7 @@ export function createSky() {
     for (let y = -edge; y <= edge; y++) {
       const colors = cellColors(x, y);
       if (colors) {
-        cells.push({ x, y, day: new THREE.Color(colors.day), night: new THREE.Color(colors.night) });
+        cells.push({ x, y, isMoon: colors.isMoon, day: new THREE.Color(colors.day), night: new THREE.Color(colors.night) });
       }
     }
   }
@@ -69,10 +70,19 @@ export function createSky() {
   cells.forEach(({ x, y }, i) => disc.setMatrixAt(i, matrix.makeTranslation(x * CELL, y * CELL, 0)));
   disc.position.set(...CENTER);
 
+  // The lit part of the moon once more, only seen by the bloom
+  const lit = cells.filter((cell) => cell.isMoon);
+  const halo = new THREE.InstancedMesh(
+    disc.geometry, new THREE.MeshBasicMaterial({ color: '#b9a8e0' }), lit.length,
+  );
+  lit.forEach(({ x, y }, i) => halo.setMatrixAt(i, matrix.makeTranslation(x * CELL, y * CELL, 0)));
+  halo.position.copy(disc.position);
+  halo.layers.set(LAYER.glow);
+
   const stars = createStars();
   const group = new THREE.Group();
   group.name = 'sky';
-  group.add(stars, disc);
+  group.add(stars, disc, halo);
 
   const color = new THREE.Color();
   return {
@@ -83,6 +93,8 @@ export function createSky() {
       disc.instanceColor.needsUpdate = true;
       stars.material.opacity = night;
       stars.visible = night > 0;
+      halo.visible = night > 0;
+      halo.material.color.set('#b9a8e0').multiplyScalar(night);
     },
   };
 }

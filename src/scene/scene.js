@@ -6,6 +6,7 @@ import { createChest } from './chest.js';
 import { createIsland } from './island.js';
 import { createLights } from './lights.js';
 import { createSky } from './sky.js';
+import { LAYER, createPipeline, createStudio } from './studio.js';
 
 const THEME_DURATION = 600; // same as --theme-duration in styles.css
 
@@ -23,6 +24,8 @@ const LABELS = {
  * `onSelect(section)` is called when the visitor clicks an object of the island.
  */
 export function createScene(container, { onSelect }) {
+  // Phones and tablets: no ambient occlusion, no bloom, smaller shadows
+  const isLite = matchMedia('(pointer: coarse), (max-width: 700px)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -37,6 +40,7 @@ export function createScene(container, { onSelect }) {
   canvas.addEventListener('webglcontextlost', () => container.classList.add('scene--fallback'));
   canvas.addEventListener('webglcontextrestored', () => {
     container.classList.remove('scene--fallback');
+    studio.rebuild();
     renderer.shadowMap.needsUpdate = true;
     render();
   });
@@ -47,13 +51,19 @@ export function createScene(container, { onSelect }) {
   const chest = createChest();
   chest.group.position.set(15, 0, 15);
   chest.group.rotation.y = -0.22;
-  world.add(createIsland(), character, chest.group);
-  const lights = createLights(character);
+  const island = createIsland();
+  world.add(island, character, chest.group);
+  const lights = createLights(character, isLite);
+  const studio = createStudio({ renderer, scene, character, isLite });
+  for (const part of [island, chest.group]) {
+    part.traverse((object) => object.isInstancedMesh && object.layers.enable(LAYER.occluder));
+  }
   const sky = createSky();
-  scene.add(world, lights.group, sky.group);
+  scene.add(world, lights.group, studio.group, sky.group);
 
   const camera = new THREE.PerspectiveCamera(20, 1, 10, 1000);
-  const render = () => renderer.render(scene, camera);
+  const pipeline = createPipeline({ renderer, scene, camera, look: studio.look, isLite });
+  const render = () => pipeline.render();
 
   /** Moves the camera back until the whole view fits, on wide and narrow screens. */
   function resize() {
@@ -66,6 +76,7 @@ export function createScene(container, { onSelect }) {
     camera.position.set(0, VIEW.centerY + distance * 0.14, distance);
     camera.lookAt(0, VIEW.centerY, 0);
     camera.updateProjectionMatrix();
+    pipeline.setSize(canvas.width, canvas.height);
     render();
   }
 
@@ -76,6 +87,7 @@ export function createScene(container, { onSelect }) {
   function setNight(value) {
     night = value;
     lights.setNight(night);
+    studio.setNight(night);
     sky.setNight(night);
   }
 

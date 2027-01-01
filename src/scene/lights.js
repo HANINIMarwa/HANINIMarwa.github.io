@@ -38,8 +38,8 @@ export function createGlow(size) {
   return glow;
 }
 
-/** `character` carries the cube, which is the main light at night. */
-export function createLights(character) {
+/** Lights of the island. `character` carries the cube, which is the main light at night. */
+export function createLights(character, isLite) {
   const sky = new THREE.HemisphereLight();
 
   // From the front left; casts the shadow on the sand
@@ -58,9 +58,8 @@ export function createLights(character) {
   // In front of the cube, so that it also reaches her face
   const cubeLight = new THREE.PointLight('#ffd594', 0, 90, 2);
   cubeLight.position.set(0, 5, 16);
-  const glow = createGlow(44);
+  const glow = createGlow(44); // replaced by the bloom on computers
   cube.add(cubeLight, glow);
-  const cubeMaterial = cube.getObjectByName('cube-pieces').material;
 
   const group = new THREE.Group();
   group.name = 'lights';
@@ -83,9 +82,8 @@ export function createLights(character) {
       blend(key, 'key', night);
       blend(rim, 'rim', night);
       cubeLight.intensity = mix(DAY.cube, NIGHT.cube, night);
-      cubeMaterial.color.setScalar(mix(1, 1.25, night));
       glow.material.opacity = mix(DAY.glow, NIGHT.glow, night);
-      glow.visible = night > 0;
+      glow.visible = isLite && night > 0;
     },
   };
 }

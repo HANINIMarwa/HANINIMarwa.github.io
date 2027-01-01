@@ -24,6 +24,8 @@ export function createAnimations({
   const cube = character.getObjectByName('cube');
   const spin = character.getObjectByName('cube-spin');
   const pieces = character.getObjectByName('cube-pieces');
+  const solid = character.getObjectByName('cube-solid');
+  const shine = character.getObjectByName('cube-shine');
   const glint = character.getObjectByName('cube-glint');
   const eyelids = character.getObjectByName('eyelids');
   const body = character.getObjectByName('body');
@@ -128,7 +130,8 @@ export function createAnimations({
       pieces.setMatrixAt(i, matrix.compose(position, quaternion.setFromEuler(euler), scale));
     });
     pieces.instanceMatrix.needsUpdate = true;
-    glint.visible = done;
+    glint.visible = solid.visible = shine.visible = done;
+    pieces.visible = !done;
     if (done) burst = null;
   }
 
@@ -156,6 +159,7 @@ export function createAnimations({
   /* ---------- Mouse and touch ---------- */
 
   const raycaster = new THREE.Raycaster();
+  raycaster.layers.enableAll();
   const pointer = new THREE.Vector2();
   // A little bigger than the cube, so it is easy to tap
   const target = new THREE.Mesh(new THREE.BoxGeometry(11, 11, 11), new THREE.MeshBasicMaterial({ visible: false }));
